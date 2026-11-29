@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import hu.yourname.quoteforge.project.Project;
 import hu.yourname.quoteforge.project.ProjectService;
@@ -33,6 +35,26 @@ public class QuoteService {
         BigDecimal gross = calculateGrossTotal(quoteId);
 
         return new QuoteSummary(net, vat, gross);
+    }
+    
+    public Quote markAsPending(Long id) {
+        Quote quote = findById(id);
+
+        if (quote.getStatus() != QuoteStatus.DRAFT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only draft quotes can be marked as pending"
+            );
+        }
+
+        quote.setStatus(QuoteStatus.PENDING);
+
+        return quoteRepository.save(quote);
+    }
+    
+    public Quote findById(Long id) {
+        return quoteRepository.findById(id)
+                .orElseThrow(() -> new QuoteNotFoundException(id));
     }
     
     public BigDecimal calculateNetTotal(Long quoteId) {

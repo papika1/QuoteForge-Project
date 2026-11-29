@@ -7,9 +7,25 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import hu.yourname.quoteforge.customer.CustomerNotFoundException;
 import hu.yourname.quoteforge.project.ProjectNotFoundException;
+import hu.yourname.quoteforge.quote.QuoteNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	@ExceptionHandler(QuoteNotFoundException.class)
+	public ResponseEntity<ApiError> handleQuoteNotFound(
+	        QuoteNotFoundException exception) {
+
+	    ApiError error = new ApiError(
+	            404,
+	            "Not Found",
+	            exception.getMessage()
+	    );
+
+	    return ResponseEntity
+	            .status(HttpStatus.NOT_FOUND)
+	            .body(error);
+	}
 
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ApiError> handleCustomerNotFound(

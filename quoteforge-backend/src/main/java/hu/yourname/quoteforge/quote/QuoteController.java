@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,6 +19,16 @@ public class QuoteController {
 
     public QuoteController(QuoteService quoteService) {
         this.quoteService = quoteService;
+    }
+    
+    @PatchMapping("/{id}/pending")
+    public Quote markAsPending(@PathVariable Long id) {
+        return quoteService.markAsPending(id);
+    }
+    
+    @GetMapping("/{id}")
+    public Quote findById(@PathVariable Long id) {
+        return quoteService.findById(id);
     }
     
     @GetMapping("/{id}/summary")

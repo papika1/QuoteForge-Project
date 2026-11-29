@@ -30,8 +30,8 @@ public class QuoteItemService {
 
     public QuoteItem create(Long quoteId, QuoteItemCreateRequest request) {
 
-        Quote quote = quoteRepository.findById(quoteId)
-                .orElseThrow(() -> new RuntimeException("Quote not found"));
+    	Quote quote = quoteRepository.findById(quoteId)
+    	        .orElseThrow(() -> new QuoteNotFoundException(quoteId));
 
         Optional<QuoteItem> existingItem =
                 quoteItemRepository.findByQuoteIdAndDescriptionAndUnitPrice(
