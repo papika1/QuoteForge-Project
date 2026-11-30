@@ -21,6 +21,16 @@ public class QuoteController {
         this.quoteService = quoteService;
     }
     
+    @PatchMapping("/{id}/reject")
+    public Quote rejectQuote(@PathVariable Long id) {
+        return quoteService.rejectQuote(id);
+    }
+    
+    @PatchMapping("/{id}/accept")
+    public Quote acceptQuote(@PathVariable Long id) {
+        return quoteService.acceptQuote(id);
+    }
+    
     @PatchMapping("/{id}/pending")
     public Quote markAsPending(@PathVariable Long id) {
         return quoteService.markAsPending(id);

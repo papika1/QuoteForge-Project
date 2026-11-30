@@ -37,6 +37,47 @@ public class QuoteService {
         return new QuoteSummary(net, vat, gross);
     }
     
+    private boolean isExpired(Quote quote) {
+        return quote.getValidUntil().isBefore(LocalDate.now());
+    }
+    
+    public Quote rejectQuote(Long id) {
+        Quote quote = findById(id);
+
+        if (quote.getStatus() != QuoteStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending quotes can be rejected"
+            );
+        }
+
+        quote.setStatus(QuoteStatus.REJECTED);
+
+        return quoteRepository.save(quote);
+    }
+    
+    public Quote acceptQuote(Long id) {
+        Quote quote = findById(id);
+
+        if (quote.getStatus() != QuoteStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending quotes can be accepted"
+            );
+        }
+        
+        if (isExpired(quote)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Quote has expired"
+            );
+        }
+
+        quote.setStatus(QuoteStatus.ACCEPTED);
+
+        return quoteRepository.save(quote);
+    }
+    
     public Quote markAsPending(Long id) {
         Quote quote = findById(id);
 
