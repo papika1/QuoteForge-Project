@@ -4,7 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -35,6 +38,24 @@ public class QuoteService {
         BigDecimal gross = calculateGrossTotal(quoteId);
 
         return new QuoteSummary(net, vat, gross);
+    }
+    
+    @EventListener(ApplicationReadyEvent.class)
+    //@Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "*/10 * * * * *")
+    public void expireQuotes() {
+    	System.out.println("Checking expired quotes...");/////////////////
+        List<Quote> expiredQuotes =
+                quoteRepository.findByStatusAndValidUntilBefore(
+                        QuoteStatus.PENDING,
+                        LocalDate.now()
+                );
+
+        for (Quote quote : expiredQuotes) {
+            quote.setStatus(QuoteStatus.EXPIRED);
+        }
+
+        quoteRepository.saveAll(expiredQuotes);
     }
     
     private boolean isExpired(Quote quote) {
@@ -85,6 +106,13 @@ public class QuoteService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Only draft quotes can be marked as pending"
+            );
+        }
+        
+        if (isExpired(quote)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Quote has expired"
             );
         }
 
