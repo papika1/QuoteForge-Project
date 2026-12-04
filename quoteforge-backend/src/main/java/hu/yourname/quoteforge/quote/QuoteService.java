@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,7 @@ public class QuoteService {
     private final QuoteRepository quoteRepository;
     private final ProjectService projectService;
     private final QuoteItemService quoteItemService;
+    private static final Logger logger = LoggerFactory.getLogger(QuoteService.class);
 
     public QuoteService(
             QuoteRepository quoteRepository,
@@ -41,10 +44,12 @@ public class QuoteService {
     }
     
     @EventListener(ApplicationReadyEvent.class)
-    //@Scheduled(cron = "0 0 0 * * *")
-    @Scheduled(cron = "*/10 * * * * *")
+    @Scheduled(cron = "0 0 0 * * *")
+    
     public void expireQuotes() {
-    	System.out.println("Checking expired quotes...");/////////////////
+    	
+    	logger.info("Checking expired quotes...");
+    	
         List<Quote> expiredQuotes =
                 quoteRepository.findByStatusAndValidUntilBefore(
                         QuoteStatus.PENDING,
