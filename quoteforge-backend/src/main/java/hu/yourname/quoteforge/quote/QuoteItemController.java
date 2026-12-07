@@ -20,6 +20,11 @@ public class QuoteItemController {
         this.quoteItemService = quoteItemService;
     }
 
+    @GetMapping("/{id}")
+    public QuoteItem findById(@PathVariable Long id) {
+        return quoteItemService.findById(id);
+    }
+    
     @GetMapping("/quote/{quoteId}/total")
     public BigDecimal getQuoteTotal(@PathVariable Long quoteId) {
         return quoteItemService.calculateQuoteTotal(quoteId);

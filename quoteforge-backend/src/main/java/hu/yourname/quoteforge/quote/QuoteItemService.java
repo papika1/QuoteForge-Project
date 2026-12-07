@@ -3,6 +3,8 @@ package hu.yourname.quoteforge.quote;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,11 @@ public class QuoteItemService {
         this.quoteRepository = quoteRepository;
     }
     
+    public QuoteItem findById(Long id) {
+        return quoteItemRepository.findById(id)
+                .orElseThrow(() -> new QuoteItemNotFoundException(id));
+    }
+    
     public BigDecimal calculateQuoteTotal(Long quoteId) {
         List<QuoteItem> items = quoteItemRepository.findByQuoteId(quoteId);
 
@@ -33,6 +40,13 @@ public class QuoteItemService {
     	Quote quote = quoteRepository.findById(quoteId)
     	        .orElseThrow(() -> new QuoteNotFoundException(quoteId));
 
+    	if (quote.getStatus() != QuoteStatus.DRAFT) {
+    	    throw new ResponseStatusException(
+    	            HttpStatus.CONFLICT,
+    	            "Only draft quotes can be modified"
+    	    );
+    	}
+    	
         Optional<QuoteItem> existingItem =
                 quoteItemRepository.findByQuoteIdAndDescriptionAndUnitPrice(
                         quoteId,

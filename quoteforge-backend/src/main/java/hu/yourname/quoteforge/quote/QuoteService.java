@@ -61,6 +61,8 @@ public class QuoteService {
         }
 
         quoteRepository.saveAll(expiredQuotes);
+        
+        logger.info("{} quotes marked as EXPIRED.", expiredQuotes.size());
     }
     
     private boolean isExpired(Quote quote) {
