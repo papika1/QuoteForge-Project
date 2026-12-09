@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,6 +21,14 @@ public class QuoteItemController {
         this.quoteItemService = quoteItemService;
     }
 
+    @PatchMapping("/{id}/quantity")
+    public QuoteItem updateQuantity(
+            @PathVariable Long id,
+            @RequestBody BigDecimal quantity) {
+
+        return quoteItemService.updateQuantity(id, quantity);
+    }
+    
     @GetMapping("/{id}")
     public QuoteItem findById(@PathVariable Long id) {
         return quoteItemService.findById(id);

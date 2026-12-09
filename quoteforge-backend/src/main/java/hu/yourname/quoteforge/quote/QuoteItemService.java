@@ -22,6 +22,28 @@ public class QuoteItemService {
         this.quoteRepository = quoteRepository;
     }
     
+    public QuoteItem updateQuantity(Long id, BigDecimal quantity) {
+        QuoteItem item = findById(id);
+
+        if (item.getQuote().getStatus() != QuoteStatus.DRAFT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only draft quotes can be modified"
+            );
+        }
+
+        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Quantity must be greater than zero"
+            );
+        }
+        
+        item.setQuantity(quantity);
+
+        return quoteItemRepository.save(item);
+    }
+    
     public QuoteItem findById(Long id) {
         return quoteItemRepository.findById(id)
                 .orElseThrow(() -> new QuoteItemNotFoundException(id));
