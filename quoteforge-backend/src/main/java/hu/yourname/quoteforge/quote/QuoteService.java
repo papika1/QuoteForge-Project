@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import hu.yourname.quoteforge.project.Project;
 import hu.yourname.quoteforge.project.ProjectService;
+import jakarta.transaction.Transactional;
 
 @Service
 public class QuoteService {
@@ -32,6 +33,44 @@ public class QuoteService {
         this.quoteRepository = quoteRepository;
         this.projectService = projectService;
 		this.quoteItemService = quoteItemService;
+    }
+    
+    @Transactional
+    public void delete(Long id) {
+        Quote quote = findById(id);
+
+        if (quote.getStatus() != QuoteStatus.DRAFT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only draft quotes can be deleted"
+            );
+        }
+
+        quoteItemService.deleteByQuoteId(id);
+
+        quoteRepository.delete(quote);
+    }
+    
+    public Quote update(Long id, QuoteCreateRequest request) {
+        Quote quote = findById(id);
+
+        if (quote.getStatus() != QuoteStatus.DRAFT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only draft quotes can be modified"
+            );
+        }
+
+        quote.setName(request.getName());
+        quote.setValidUntil(request.getValidUntil());
+
+        return quoteRepository.save(quote);
+    }
+    
+    public List<Quote> findByProjectId(Long projectId) {
+        projectService.findById(projectId);
+
+        return quoteRepository.findByProjectId(projectId);
     }
     
     public QuoteSummary getSummary(Long quoteId) {
@@ -123,6 +162,13 @@ public class QuoteService {
             );
         }
 
+        if (!quoteItemService.hasItems(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Quote must contain at least one item"
+            );
+        }
+        
         quote.setStatus(QuoteStatus.PENDING);
 
         return quoteRepository.save(quote);
@@ -158,11 +204,25 @@ public class QuoteService {
         return quoteRepository.findAll();
     }
 
-    public Quote create(Long projectId, Quote quote) {
+    public Quote create(Long projectId, QuoteCreateRequest request) {
+
         Project project = projectService.findById(projectId);
+
+        Quote quote = new Quote();
+
+        quote.setName(request.getName());
+        quote.setValidUntil(request.getValidUntil());
+
+        if (quote.getValidUntil() == null || isExpired(quote)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid expiration date"
+            );
+        }
 
         quote.setProject(project);
         quote.setCreatedAt(LocalDate.now());
+        quote.setStatus(QuoteStatus.DRAFT);
 
         return quoteRepository.save(quote);
     }

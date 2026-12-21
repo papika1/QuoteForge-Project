@@ -15,6 +15,8 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class Quote {
 
+	private String name;
+		
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,6 +35,14 @@ public class Quote {
     public Quote() {
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+    
     public Long getId() {
         return id;
     }

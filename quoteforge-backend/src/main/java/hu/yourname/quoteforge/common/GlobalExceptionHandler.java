@@ -1,7 +1,10 @@
 package hu.yourname.quoteforge.common;
 
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -12,6 +15,27 @@ import hu.yourname.quoteforge.quote.QuoteItemNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ApiError> handleValidation(
+	        MethodArgumentNotValidException exception) {
+
+	    String message = exception.getBindingResult()
+	            .getFieldErrors()
+	            .stream()
+	            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+	            .collect(Collectors.joining(", "));
+
+	    ApiError error = new ApiError(
+	            400,
+	            "Bad Request",
+	            message
+	    );
+
+	    return ResponseEntity
+	            .status(HttpStatus.BAD_REQUEST)
+	            .body(error);
+	}
 	
 	@ExceptionHandler(QuoteItemNotFoundException.class)
 	public ResponseEntity<ApiError> handleQuoteItemNotFound(

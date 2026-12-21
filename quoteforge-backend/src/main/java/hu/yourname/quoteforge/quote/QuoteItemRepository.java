@@ -15,4 +15,6 @@ public interface QuoteItemRepository extends JpaRepository<QuoteItem, Long> {
             String description,
             BigDecimal unitPrice
     );
+    
+    void deleteByQuoteId(Long quoteId);
 }

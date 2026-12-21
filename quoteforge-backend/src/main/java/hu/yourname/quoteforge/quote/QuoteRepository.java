@@ -8,4 +8,7 @@ public interface QuoteRepository extends JpaRepository<Quote, Long>  {
 	        QuoteStatus status,
 	        LocalDate date
 	);
+	
+	List<Quote> findByProjectId(Long projectId);
+	
 }

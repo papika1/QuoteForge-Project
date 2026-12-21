@@ -3,13 +3,19 @@ package hu.yourname.quoteforge.quote;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/quote-items")
@@ -21,6 +27,12 @@ public class QuoteItemController {
         this.quoteItemService = quoteItemService;
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        quoteItemService.delete(id);
+    }
+    
     @PatchMapping("/{id}/quantity")
     public QuoteItem updateQuantity(
             @PathVariable Long id,
@@ -42,7 +54,7 @@ public class QuoteItemController {
     @PostMapping("/quote/{quoteId}")
     public QuoteItem create(
             @PathVariable Long quoteId,
-            @RequestBody QuoteItemCreateRequest request) {
+            @Valid @RequestBody QuoteItemCreateRequest request) {
 
         return quoteItemService.create(quoteId, request);
     }

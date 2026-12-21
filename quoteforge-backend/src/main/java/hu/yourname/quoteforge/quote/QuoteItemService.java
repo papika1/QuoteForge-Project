@@ -22,6 +22,27 @@ public class QuoteItemService {
         this.quoteRepository = quoteRepository;
     }
     
+    void deleteByQuoteId(Long quoteId) {
+        quoteItemRepository.deleteByQuoteId(quoteId);
+    }
+    
+    public boolean hasItems(Long quoteId) {
+        return !quoteItemRepository.findByQuoteId(quoteId).isEmpty();
+    }
+    
+    public void delete(Long id) {
+        QuoteItem item = findById(id);
+
+        if (item.getQuote().getStatus() != QuoteStatus.DRAFT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only draft quotes can be modified"
+            );
+        }
+
+        quoteItemRepository.delete(item);
+    }
+    
     public QuoteItem updateQuantity(Long id, BigDecimal quantity) {
         QuoteItem item = findById(id);
 
