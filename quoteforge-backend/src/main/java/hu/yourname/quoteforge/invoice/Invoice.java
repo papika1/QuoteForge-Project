@@ -1,6 +1,7 @@
 package hu.yourname.quoteforge.invoice;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 import hu.yourname.quoteforge.quote.Quote;
 import jakarta.persistence.Entity;
@@ -42,6 +43,19 @@ public class Invoice {
     public Invoice() {
     }
 
+    public String getInvoiceNumber() {
+        if (id == null || issuedAt == null) {
+            return null;
+        }
+
+        return String.format(
+                Locale.ROOT,
+                "INV-%d-%06d",
+                issuedAt.getYear(),
+                id
+        );
+    }
+    
     public BigDecimal getNetTotal() {
         return netTotal;
     }

@@ -195,10 +195,6 @@ public class QuoteService {
 
         return net.add(vat);
     }
-
-    public BigDecimal calculateTotal(Long quoteId) {
-        return quoteItemService.calculateQuoteTotal(quoteId);
-    }
     
     public List<Quote> findAll() {
         return quoteRepository.findAll();

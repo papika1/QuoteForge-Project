@@ -72,7 +72,7 @@ public class QuoteController {
 
     @GetMapping("/{id}/total")
     public BigDecimal getTotal(@PathVariable Long id) {
-        return quoteService.calculateTotal(id);
+    	return quoteService.calculateNetTotal(id);
     }
     
     @GetMapping

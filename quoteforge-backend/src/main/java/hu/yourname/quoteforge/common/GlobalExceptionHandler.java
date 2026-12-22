@@ -1,6 +1,7 @@
 package hu.yourname.quoteforge.common;
 
 import java.util.stream.Collectors;
+import hu.yourname.quoteforge.invoice.InvoiceNotFoundException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,15 @@ import hu.yourname.quoteforge.quote.QuoteItemNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	@ExceptionHandler(InvoiceNotFoundException.class)
+	public ResponseEntity<ApiError> handleInvoiceNotFound(
+	        InvoiceNotFoundException exception) {
+
+	    return ResponseEntity
+	            .status(HttpStatus.NOT_FOUND)
+	            .body(new ApiError(404, "Not Found", exception.getMessage()));
+	}
 	
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiError> handleValidation(
