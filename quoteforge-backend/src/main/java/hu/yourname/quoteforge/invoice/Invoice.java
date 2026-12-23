@@ -40,6 +40,8 @@ public class Invoice {
     @Enumerated(EnumType.STRING)
     private InvoiceStatus status = InvoiceStatus.UNPAID;
     
+    private LocalDate paidAt;
+    
     public Invoice() {
     }
 
@@ -54,6 +56,14 @@ public class Invoice {
                 issuedAt.getYear(),
                 id
         );
+    }
+    
+    public LocalDate getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(LocalDate paidAt) {
+        this.paidAt = paidAt;
     }
     
     public BigDecimal getNetTotal() {

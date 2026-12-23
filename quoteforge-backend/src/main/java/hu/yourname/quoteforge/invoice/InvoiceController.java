@@ -15,6 +15,11 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
 
+    @PatchMapping("/{id}/pay")
+    public Invoice markAsPaid(@PathVariable Long id) {
+        return invoiceService.markAsPaid(id);
+    }
+    
     @GetMapping("/{id}")
     public Invoice findById(@PathVariable Long id) {
         return invoiceService.findById(id);

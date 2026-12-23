@@ -34,6 +34,23 @@ public class InvoiceService {
     }
     
     @Transactional
+    public Invoice markAsPaid(Long id) {
+        Invoice invoice = findById(id);
+
+        if (invoice.getStatus() != InvoiceStatus.UNPAID) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invoice is already paid"
+            );
+        }
+
+        invoice.setStatus(InvoiceStatus.PAID);
+        invoice.setPaidAt(LocalDate.now());
+
+        return invoiceRepository.save(invoice);
+    }
+    
+    @Transactional
     public Invoice create(Long quoteId) {
 
         Quote quote = quoteService.findById(quoteId);
